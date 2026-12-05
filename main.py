@@ -3,10 +3,15 @@
 
 Writes a single exact Bitcoin price call (one line, 1-280 chars) to
 $OUTPUT_DIR/entry.txt with no trailing newline.
+
+The call is for the Binance BTC/USDT daily close at 00:00 UTC on
+2026-12-07 (the day after the entry deadline).
 """
 
 import os
 import sys
+
+PRICE = "$44,200"
 
 LINE = (
     "$44,200. Forced selling flushed $3.7B of longs and the $42,000 low held "
@@ -21,6 +26,9 @@ def main() -> int:
         return 1
     if "\n" in LINE or "\r" in LINE:
         print("entry line must be a single line", file=sys.stderr)
+        return 1
+    if not LINE.startswith(PRICE + "."):
+        print("entry line must open with the single price call", file=sys.stderr)
         return 1
     if not 1 <= len(LINE) <= 280:
         print(f"entry line is {len(LINE)} chars, must be 1-280", file=sys.stderr)
